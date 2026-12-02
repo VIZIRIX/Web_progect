@@ -28,6 +28,9 @@ const ROLE_LABELS = {
     admin: "admin",
 };
 
+// Список відділів для випадаючих списків у таблиці користувачів
+let departments = [];
+
 function getUser() {
     try {
         return JSON.parse(localStorage.getItem("user") || "{}");
@@ -173,17 +176,19 @@ async function loadDepartments() {
     try {
         const data = await apiGet("/api/departments");
 
+        departments = data.departments || [];
+
         createExpandableList({
             container: elements.departmentsList,
-            rows: data.departments,
+            rows: departments,
             renderRow: (department) => createDepartmentItem(department),
             filterFn: (department, query) => department.name.toLowerCase().includes(query.toLowerCase()),
             initialVisibleCount: 6,
             searchInput: elements.departmentsSearch,
         }).render();
 
-        elements.departmentsStatus.textContent = data.departments.length
-            ? `Відділів: ${data.departments.length}`
+        elements.departmentsStatus.textContent = departments.length
+            ? `Відділів: ${departments.length}`
             : "Нет відділів.";
     } catch (error) {
         console.error(error);
@@ -236,8 +241,24 @@ function createUserRow(userRecord) {
         roleSelect.appendChild(option);
     });
 
+    roleCell.appendChild(roleSelect); // роль редактируемая, как відділ
+
     const departmentCell = document.createElement("td");
-    departmentCell.textContent = userRecord.department?.name ?? "—";
+    const departmentSelect = document.createElement("select");
+
+    departments.forEach((department) => {
+        const option = document.createElement("option");
+        option.value = String(department.id);
+        option.textContent = department.name;
+
+        if (department.id === (userRecord.departmentId ?? userRecord.department?.id)) {
+            option.selected = true;
+        }
+
+        departmentSelect.appendChild(option);
+    });
+
+    departmentCell.appendChild(departmentSelect);
 
     const actionsCell = document.createElement("td");
     const saveButton = document.createElement("button");
@@ -250,6 +271,9 @@ function createUserRow(userRecord) {
     saveButton.addEventListener("click", async () => {
         try {
             await apiPatch(`/api/users/${userRecord.id}/role`, { role: roleSelect.value });
+            await apiPatch(`/api/users/${userRecord.id}/department`, {
+                departmentId: Number(departmentSelect.value),
+            });
             await loadUsers();
         } catch (error) {
             alert(error.message);
@@ -300,5 +324,7 @@ async function loadUsers() {
 /* ---------- Підключення ---------- */
 
 loadSettings();
-loadDepartments();
-loadUsers();
+(async () => {
+    await loadDepartments(); // сначала наполнить departments
+    await loadUsers();       // потом отрисовать селекторы відділів
+})();

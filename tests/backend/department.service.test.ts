@@ -2,7 +2,7 @@ import type { Department } from "@prisma/client";
 import { Prisma } from "@prisma/client";
 import { beforeEach, describe, expect, it, vi, type Mock } from "vitest";
 
-import { AppError } from "../api/errors.js";
+import { AppError } from "../../server/src/api/errors.js";
 
 vi.mock("@prisma/client", async () => {
     const { vi: _vi } = await import("vitest");
@@ -42,13 +42,13 @@ vi.mock("@prisma/client", async () => {
     };
 });
 
-import { prisma } from "../db.js";
+import { prisma } from "../../server/src/db.js";
 import {
     createDepartment,
     deleteDepartment,
     listDepartments,
     updateDepartment,
-} from "./department.service.js";
+} from "../../server/src/services/department.service.js";
 
 type MockPrismaClient = {
     department: {

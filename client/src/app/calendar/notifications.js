@@ -1,6 +1,6 @@
 // Уведомления: загрузка списка, бейдж, панель.
 
-import { apiGet, apiPatch } from "../../api/client.js";
+import { apiDelete, apiGet } from "../../api/client.js";
 import { elements } from "./shared.js";
 
 let notifications = [];
@@ -43,17 +43,14 @@ function renderNotifications() {
             const id = Number(btn.dataset.id);
 
             try {
-                await apiPatch(`/api/me/notifications/${id}/read`);
+                // Кнопка «Прочитано» должна РЕАЛЬНО удалять уведомление, а не только помечать isRead.
+                await apiDelete(`/api/me/notifications/${id}`);
 
-                const item = notifications.find((n) => n.id === id);
-
-                if (item) {
-                    item.isRead = true;
-                }
-
+                // удалить из локального списка + перерисовать + обновить бейдж
+                notifications = notifications.filter((n) => n.id !== id);
                 renderNotifications();
             } catch (error) {
-                console.error("Ошибка пометки уведомления прочитанным:", error);
+                console.error("Ошибка удаления уведомления:", error);
             }
         });
     });
@@ -73,6 +70,9 @@ async function loadNotifications() {
 export function initNotifications() {
     loadNotifications();
 
+    // Панель уведомлений НЕ открывается автоматически при загрузке страницы:
+    // по умолчанию скрыта (display:none, класс .visible не добавляем),
+    // открывается/закрывается только по кнопке-колокольчику.
     elements.notificationsToggle?.addEventListener("click", () => {
         elements.notificationsPanel.classList.toggle("visible");
     });

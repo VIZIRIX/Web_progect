@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { validateBookingTime } from "./booking.utils.js";
+import { validateBookingTime } from "../../server/src/utils/booking.utils.js";
 
 const settings = {
     workStart: "08:00",

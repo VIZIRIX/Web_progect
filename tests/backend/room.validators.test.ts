@@ -6,7 +6,7 @@ import {
     validateRoomBlockInput,
     validateRoomCreateInput,
     validateRoomUpdateInput,
-} from "./room.validators.js";
+} from "../../server/src/validators/room.validators.js";
 
 describe("validateRoomCreateInput", () => {
     it("accepts valid data", () => {

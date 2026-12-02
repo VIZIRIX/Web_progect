@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { AppError } from "../api/errors.js";
-import { validateSettingsUpdate } from "./settings.validators.js";
+import { AppError } from "../../server/src/api/errors.js";
+import { validateSettingsUpdate } from "../../server/src/validators/settings.validators.js";
 
 describe("validateSettingsUpdate", () => {
     it("accepts valid values", () => {

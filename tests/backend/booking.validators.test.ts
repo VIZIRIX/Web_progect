@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
 
-import { AppError } from "../api/errors.js";
+import { AppError } from "../../server/src/api/errors.js";
 import {
     parseBookingIdParam,
     parseBookingsListQuery,
     parseDateRangeQuery,
     validateCreateBookingInput,
     validateRescheduleInput,
-} from "./booking.validators.js";
+} from "../../server/src/validators/booking.validators.js";
 
 describe("validateCreateBookingInput", () => {
     const actorId = 42;

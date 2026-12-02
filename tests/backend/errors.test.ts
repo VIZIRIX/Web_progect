@@ -1,7 +1,7 @@
 import type { Request, Response } from "express";
 import { describe, expect, it } from "vitest";
 
-import { AppError, errorHandler } from "./errors.js";
+import { AppError, errorHandler } from "../../server/src/api/errors.js";
 
 type MockedRes = ReturnType<typeof createMockRes>["res"] extends infer R ? R : never;
 

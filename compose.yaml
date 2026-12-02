@@ -25,7 +25,7 @@ services:
       - "5000:5000"
     environment:
       DATABASE_URL: postgresql://vizirix:my_secure_password@postgres-db:5432/web_project_database?schema=public
-      CLIENT_ORIGIN: http://web_project_frontend:5173
+      CLIENT_ORIGIN: http://localhost:5173
       JWT_SECRET: ${JWT_SECRET:-your_super_secret_key_here}
       PORT: 5000
     volumes:
@@ -42,6 +42,11 @@ services:
     container_name: web_project_frontend
     ports:
       - "5173:5173"
+    # pnpm 12.18.0 внутри образа создаёт битые симлинки/шимы
+    # (vite -> ../../node_modules/.pnpm/vite@5.4.21_@types+node..., а store = .pnpm/vite@5.4.21;
+    # .bin/vite -> /node_modules/.pnpm/...; /node_modules в контейнере нет).
+    # Чиним симлинк vite и запускаем Vite напрямую по реальному пути, минуя .bin/vite.
+    command: ["sh", "-c", "ln -sfn .pnpm/vite@5.4.21/node_modules/vite /app/node_modules/vite && node /app/node_modules/.pnpm/vite@5.4.21/node_modules/vite/bin/vite.js --host 0.0.0.0"]
     volumes:
       - ./client:/app
       - /app/node_modules

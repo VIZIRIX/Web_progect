@@ -11,7 +11,7 @@ body {
 }
 
 .calendar {
-    background-color: white;
+    background-color: #fff;
     width: 100%;
     max-width: 350px;
     border-radius: 12px;
@@ -21,39 +21,22 @@ body {
 
 .calendar-header {
     background-color: #4a90e2;
-    color: white;
+    color: #fff;
     display: flex;
     align-items: center;
     justify-content: center;
     padding: 15px 20px;
 }
 
-.calendar-header h1 {
-    font-size: 24px;
-    margin: 0;
-}
+.calendar-header h1 { font-size: 24px; margin: 0; }
 
-.auth-form {
-    display: flex;
-    flex-direction: column;
-    padding: 30px 20px;
-    gap: 20px;
-}
+.auth-form { display: flex; flex-direction: column; padding: 30px 20px; gap: 20px; }
 
-.form-group {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-}
+.form-group { display: flex; flex-direction: column; gap: 8px; }
+.form-group label { font-size: 14px; font-weight: bold; color: #333; }
 
-.form-group label {
-    font-size: 14px;
-    font-weight: bold;
-    color: #333;
-}
-
-.form-group input {
-    font-size: 16px;
+.form-group input,
+.submit-btn {
     padding: 12px;
     border: 1px solid #ccc;
     border-radius: 6px;
@@ -61,16 +44,16 @@ body {
     box-sizing: border-box;
 }
 
+.form-group input { font-size: 16px; }
+
 .submit-btn {
     background-color: #4a90e2;
-    color: white;
+    color: #fff;
     border: none;
     font-size: 16px;
     font-weight: bold;
     cursor: pointer;
-    margin: 10px auto 0 auto;
+    margin: 10px auto 0;
     width: 50%;
     min-width: 120px;
-    padding: 12px 0;
-    border-radius: 6px;
 }

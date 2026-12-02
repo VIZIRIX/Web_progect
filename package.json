@@ -1,4 +1,3 @@
-
 {
   "name": "web-project",
   "private": true,
@@ -7,6 +6,7 @@
     "dev:client": "pnpm --filter web-project-client dev",
     "build:client": "pnpm --filter web-project-client build",
     "dev:server": "pnpm --filter web-project-server dev",
-    "check:server": "pnpm --filter web-project-server check"
+    "check:server": "pnpm --filter web-project-server check",
+    "test": "pnpm --filter web-project-server exec vitest run --config ../tests/vitest.config.ts"
   }
 }

@@ -38,7 +38,7 @@ export function createApp(): ReturnType<typeof express> {
 
     app.use(
         cors({
-            // Один допустимый origin — фронтенд. Для docker: http://web_project_frontend:5173
+            // Один допустимый originфронтенд
             origin: process.env.CLIENT_ORIGIN || "http://localhost:5173",
         }),
     );

@@ -30,3 +30,11 @@ export function validateRoleInput(body: unknown): UserRole {
 
     return body.role as UserRole;
 }
+
+export function validateDepartmentInput(body: unknown): number {
+    if (!isRecord(body) || !Number.isSafeInteger(body.departmentId) || (body.departmentId as number) <= 0) {
+        throw new AppError("Invalid department ID", 400);
+    }
+
+    return body.departmentId as number;
+}

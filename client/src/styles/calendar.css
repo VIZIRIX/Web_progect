@@ -1,11 +1,6 @@
 @import "./shared.css";
 
-body {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    min-height: 100vh;
-}
+body { display: flex; justify-content: center; align-items: center; min-height: 100vh; }
 
 .calendar {
     background-color: #fff;
@@ -26,41 +21,29 @@ body {
     padding: 18px 20px;
 }
 
-.calendar-header h1 {
-    text-align: center;
-    margin: 0;
-    font-size: 18px;
-    font-weight: bold;
-}
+.calendar-header h1 { font-size: 18px; font-weight: bold; margin: 0; }
 
-.calendar-nav {
-    display: flex;
-    align-items: center;
-    gap: 12px;
+.calendar-nav { display: flex; align-items: center; gap: 12px; }
+
+.calendar-header button,
+.nav-link,
+.notifications-toggle {
+    font-weight: bold;
+    cursor: pointer;
+    border: none;
+    color: grey;
 }
 
 .calendar-header button {
-    background: none;
-    border: none;
-    color: white;
     font-size: 18px;
-    font-weight: bold;
-    cursor: pointer;
     padding: 5px 10px;
     border-radius: 5px;
     transition: background 0.2s;
 }
 
-.calendar-header button:hover {
-    background-color: rgba(255, 255, 255, 0.2);
-}
+.calendar-header button:hover { background-color: rgba(255, 255, 255, 0.2); }
 
-.month-year {
-    font-size: 18px;
-    font-weight: bold;
-    min-width: 110px;
-    text-align: center;
-}
+.month-year { font-size: 18px; font-weight: bold; min-width: 110px; text-align: center; }
 
 .weekdays {
     display: grid;
@@ -82,6 +65,7 @@ body {
 }
 
 .day {
+    position: relative; /* чтобы .day .booking-count (position:absolute; right/bottom) позиционировался внутри дня, а не в углу страницы */
     aspect-ratio: 1;
     display: flex;
     align-items: center;
@@ -89,31 +73,13 @@ body {
     border-radius: 50%;
     font-size: 13px;
     cursor: pointer;
-    transition:
-        background-color 0.2s,
-        color 0.2s;
+    transition: background-color 0.2s, color 0.2s;
 }
 
-.day:hover:not(.empty) {
-    background-color: var(--primary-light);
-    color: var(--primary);
-}
-
-.day.today {
-    background-color: var(--primary);
-    color: white;
-    font-weight: bold;
-}
-
-.day.empty {
-    cursor: default;
-}
-
-.day.has-bookings {
-    background-color: var(--primary-light);
-    color: #245fa6;
-    font-weight: bold;
-}
+.day:hover:not(.empty) { background-color: var(--primary-light); color: var(--primary); }
+.day.today { background-color: var(--primary); color: #fff; font-weight: bold; }
+.day.empty { cursor: default; }
+.day.has-bookings { background-color: var(--primary-light); color: #245fa6; font-weight: bold; }
 
 .day .booking-count {
     position: absolute;
@@ -124,7 +90,7 @@ body {
     padding: 0 2px;
     border-radius: 50%;
     background-color: var(--primary);
-    color: white;
+    color: #fff;
     font-size: 10px;
     display: flex;
     align-items: center;
@@ -132,29 +98,12 @@ body {
     box-sizing: border-box;
 }
 
-.day.today.has-bookings {
-    background-color: var(--primary);
-    color: white;
-}
+.day.today.has-bookings { background-color: var(--primary); color: #fff; }
 
-.calendar-status {
-    text-align: center;
-    padding: 12px;
-    font-size: 14px;
-    color: #555;
-    background-color: #f8faff;
-}
+.calendar-status { text-align: center; padding: 12px; font-size: 14px; color: #555; background-color: #f8faff; }
 
-.bookings-list {
-    padding: 20px;
-    border-top: 1px solid var(--border);
-}
-
-.bookings-list h2 {
-    font-size: 20px;
-    margin-top: 0;
-    color: #333;
-}
+.bookings-list { padding: 20px; border-top: 1px solid var(--border); }
+.bookings-list h2 { font-size: 20px; margin-top: 0; color: #333; }
 
 .booking-card {
     background-color: var(--bg-light);
@@ -164,21 +113,11 @@ body {
     margin-bottom: 12px;
 }
 
-.booking-card h3 {
-    margin: 0 0 10px;
-    font-size: 16px;
-    color: #333;
-}
-
-.booking-card p {
-    margin: 5px 0;
-    font-size: 14px;
-    color: #555;
-}
+.booking-card h3 { margin: 0 0 10px; font-size: 16px; color: #333; }
+.booking-card p { margin: 5px 0; font-size: 14px; color: #555; }
 
 .booking-page-button {
     display: inline-block;
-    margin: 0;
     padding: 10px 16px;
     background-color: #fff;
     color: var(--primary);
@@ -186,14 +125,41 @@ body {
     border-radius: 6px;
     font-size: 14px;
     font-weight: bold;
-    transition:
-        background-color 0.2s,
-        color 0.2s;
+    transition: background-color 0.2s, color 0.2s;
 }
 
-.booking-page-button:hover {
-    background-color: var(--primary-hover);
-    color: #fff;
+.booking-page-button:hover { background-color: var(--primary-hover); color: #fff; }
+
+/* «Кабінет офіс-менеджера» / «Адміністрування»: тот же стиль, что у «+ Забронировать комнату» */
+.nav-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 16px;
+    background-color: #fff;
+    color: var(--primary);
+    text-decoration: none;
+    border: none;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: bold;
+    transition: background-color 0.2s, color 0.2s;
+}
+
+.nav-link:hover { background-color: var(--primary-hover); color: #fff; }
+
+/* Кнопки менеджера/администратора одинакового размера (и рядом с «Забронировать комнату») */
+.booking-page-button,
+.nav-link {
+    box-sizing: border-box;
+    min-height: 42px;
+    max-width: 100%;       /* не вылезать за календарь */
+    text-align: center;
+}
+
+.nav-link {
+    white-space: normal;   /* длинные подписи переносятся, а не раздвигают кнопку */
+    overflow-wrap: anywhere;
 }
 
 .cancel-booking-button {
@@ -202,7 +168,7 @@ body {
     margin-top: 12px;
     padding: 10px;
     background-color: #dc3545;
-    color: white;
+    color: #fff;
     border: none;
     border-radius: 6px;
     font-size: 14px;
@@ -211,33 +177,48 @@ body {
     transition: background-color 0.2s;
 }
 
-.cancel-booking-button:hover {
-    background-color: #b02a37;
-}
-
-.cancel-booking-button:disabled {
-    background-color: #999;
-    cursor: not-allowed;
-}
+.cancel-booking-button:hover { background-color: #b02a37; }
+.cancel-booking-button:disabled { background-color: #999; cursor: not-allowed; }
 
 /* Уведомления */
 .notifications-menu {
     position: relative;
+    display: inline-flex;
+    align-items: center;
+    box-sizing: border-box;
+    background-color: #fff;          /* белый бокс вокруг кнопки уведомлений */
+    border: 0 !important;            /* убрать контур ВОКРУГ флетбокса; рамка не на кнопке */
+    outline: 0 !important;
+    box-shadow: none !important;
+    border-radius: 6px;
+    padding: 2px;
 }
 
-.notifications-toggle {
+/* .notifications-menu .notifications-toggle нужен, чтобы перебить .calendar-header button (specificity) */
+.notifications-menu .notifications-toggle {
     position: relative;
     font-size: 20px;
-    background: none;
+    background-color: #fff;
+    color: var(--primary);
+    padding: 5px 10px;
     border: none;
-    color: white;
+    border-radius: 6px;
     cursor: pointer;
-    padding: 5px;
+    transition: background-color 0.2s, color 0.2s;
 }
 
-.notifications-toggle:hover {
-    background-color: rgba(255, 255, 255, 0.15);
-    border-radius: 5px;
+/* То же изменение внешнего вида, что у остальных кнопок, + стрелки переключения месяцев */
+#prev-btn:hover, #next-btn:hover, .notifications-menu .notifications-toggle:hover {
+    background-color: var(--primary-hover);
+    color: #fff;
+}
+#prev-btn:active, #next-btn:active, .notifications-menu .notifications-toggle:active {
+    background-color: var(--primary);
+    color: #fff;
+}
+#prev-btn:focus-visible, #next-btn:focus-visible, .notifications-menu .notifications-toggle:focus-visible {
+    outline: 2px solid var(--primary-hover);
+    outline-offset: 1px;
 }
 
 .notifications-badge {
@@ -249,7 +230,7 @@ body {
     padding: 0 4px;
     border-radius: 9px;
     background-color: #e74c3c;
-    color: white;
+    color: #fff;
     font-size: 10px;
     display: flex;
     align-items: center;
@@ -270,54 +251,34 @@ body {
     border-radius: 8px;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
     z-index: 50;
+    color: #333; /* панель внутри .calendar-header (color:white) — текст не должен сливаться с фоном */
 }
 
-.notifications-panel.visible {
-    display: block;
-}
+.notifications-panel.visible { display: block; }
 
-.notification-item {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    padding: 12px;
-    border-bottom: 1px solid #eee;
-}
-
-.notification-item:last-child {
-    border-bottom: none;
-}
-
-.notification-item.read .notification-message {
-    color: #888;
-}
-
-.notification-message {
-    font-size: 14px;
-}
-
-.notification-time {
-    font-size: 11px;
-    color: #888;
-}
+.notification-item { display: flex; flex-direction: column; gap: 4px; padding: 12px; border-bottom: 1px solid #eee; color: #333; }
+.notification-item:last-child { border-bottom: none; }
+/* Единый стиль текста уведомлений: ВСЕ .notification-message одного цвета,
+   независимо от .notification-item.read / :last-child / позиции в списке.
+   Раньше `.notification-item.read .notification-message { color: grey; }` красил прочитанные иначе. */
+.notification-message { font-size: 14px; color: #333; }
+.notification-time { font-size: 11px; color: #333; }
 
 .notification-read-btn {
     align-self: flex-start;
     padding: 4px 8px;
     background-color: var(--primary);
-    color: white;
+    color: #fff;
     border: none;
     border-radius: 4px;
     font-size: 11px;
     cursor: pointer;
 }
 
-.notifications-empty {
-    padding: 20px;
-    text-align: center;
-    color: #777;
-    font-size: 13px;
-}
+/* .calendar-header button {color:grey} иначе перекрывает белый текст кнопки */
+.notifications-panel .notification-read-btn { color: #fff; }
+
+.notifications-empty { padding: 20px; text-align: center; color: #777; font-size: 13px; }
 
 /* Участники и перенос брони */
 .participants-list {
@@ -331,20 +292,12 @@ body {
     border-radius: 6px;
 }
 
-.participant-option {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    cursor: pointer;
-}
-
-.participant-option input {
-    width: auto;
-}
+.participant-option { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+.participant-option input { width: auto; }
 
 .reschedule-button {
     background-color: var(--primary);
-    color: white;
+    color: #fff;
     border: none;
     padding: 8px 14px;
     border-radius: 6px;
@@ -352,109 +305,130 @@ body {
     margin-top: 8px;
 }
 
-.reschedule-button:hover {
-    background-color: var(--primary-hover);
-}
+.reschedule-button:hover { background-color: var(--primary-hover); }
 
-.reschedule-form {
+.reschedule-form { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+.reschedule-form input, .reschedule-form button { padding: 8px; border-radius: 5px; }
+
+/* Навигация (офис-менеджер / администратор) */
+.manager-nav {
     display: flex;
-    flex-direction: column;
-    gap: 8px;
-    margin-top: 12px;
+    flex-wrap: wrap;      /* переносить, а не вылезать за календарь */
+    align-items: stretch;
+    gap: 10px;
+    width: 100%;
+    max-width: 100%;
 }
 
-.reschedule-form input,
-.reschedule-form button {
-    padding: 8px;
-    border-radius: 5px;
+.manager-nav .nav-link {
+    flex: 1 1 140px;      /* две кнопки одинаковой ширины */
+    min-width: 0;
+    max-width: 100%;
+}
+
+.calendar-actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
 }
 
 /* Адаптация под маленькие экраны */
 @media (max-width: 420px) {
-    body {
-        padding: 10px;
-    }
-
-    .calendar {
-        width: 100%;
-    }
-
-    .calendar-header {
-        padding: 12px 14px;
-        gap: 10px;
-    }
-
-    .calendar-header h1 {
-        font-size: 20px;
-    }
-
-    .month-year {
-        font-size: 15px;
-        min-width: 90px;
-    }
-
-    .calendar-header button {
-        font-size: 16px;
-        padding: 6px 10px;
-    }
-
-    .manager-nav {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin-left: auto;
+    body { padding: 10px; }
+    .calendar { width: 100%; }
+    .calendar-header { padding: 12px 14px; gap: 10px; }
+    .calendar-header h1 { font-size: 20px; }
+    .month-year { font-size: 15px; min-width: 90px; }
+    .calendar-header button { font-size: 16px; padding: 6px 10px; }
+    .weekdays, .day { font-size: 11px; }
+    .weekdays { padding: 8px 0; }
+    .days { grid-template-rows: repeat(6, 32px); gap: 3px; padding: 6px; }
+    .bookings-list { padding: 15px; }
+    .bookings-list h2 { font-size: 18px; }
+    .booking-card h3, .booking-card p { font-size: 13px; }
+    .cancel-booking-button { padding: 8px; font-size: 13px; }
 }
 
-.nav-link {
-    color: #fff;
-    background: rgba(255, 255, 255, 0.18);
-    padding: 8px 14px;
-    border-radius: 6px;
-    font-size: 14px;
-    font-weight: bold;
-    transition: background 0.2s;
+/* `.notifications-badge` — счётчик внутри 🔔, не кнопка: без обводки, только красный кружок */
+.notifications-badge {
+    border: 0;
+    outline: 0;
+    box-shadow: none;
+    border-color: transparent;
+    outline-color: transparent;
 }
 
-.nav-link:hover {
-    background: rgba(255, 255, 255, 0.3);
-    text-decoration: none;
+/* 🔔 kill white contour */
+.notifications-menu .notifications-toggle,
+.notifications-menu .notifications-toggle:hover,
+.notifications-menu .notifications-toggle:active,
+.notifications-menu .notifications-toggle:focus,
+.notifications-menu .notifications-toggle:focus-visible {
+    border: none !important;
+    outline: none !important;
+    outline-color: transparent !important;
+    outline-width: 0 !important;
+    outline-style: none !important;
+    box-shadow: none !important;
+    -webkit-appearance: none !important;
+    appearance: none !important;
 }
 
-.calendar-actions {
-        flex-wrap: wrap;
-        justify-content: center;
-    }
+/* EXACT SAME FLEXBOX + BUTTON RESET for 🔔 notifications */
+.notifications-menu {
+    position: relative !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    box-sizing: border-box !important;
+    background-color: #fff !important;
+    border: 0 !important;
+    outline: 0 !important;
+    box-shadow: none !important;
+    border-radius: 6px !important;
+    padding: 2px !important;
+}
+.notifications-menu .notifications-toggle {
+    position: relative !important;
+    font-size: 20px !important;
+    background-color: #fff !important;
+    color: var(--primary) !important;
+    padding: 5px 10px !important;
+    border: none !important;
+    border-radius: 6px !important;
+    outline: none !important;
+    outline-color: transparent !important;
+    outline-width: 0 !important;
+    outline-style: none !important;
+    box-shadow: none !important;
+    -webkit-appearance: none !important;
+    appearance: none !important;
+    cursor: pointer !important;
+    transition: background-color 0.2s ease, color 0.2s ease !important;
+}
+.notifications-menu .notifications-toggle:hover,
+.notifications-menu .notifications-toggle:active,
+.notifications-menu .notifications-toggle:focus,
+.notifications-menu .notifications-toggle:focus-visible {
+    background-color: var(--primary-hover) !important;
+    color: #fff !important;
+    border: none !important;
+    outline: none !important;
+    outline-color: transparent !important;
+    outline-width: 0 !important;
+    outline-style: none !important;
+    box-shadow: none !important;
+}
 
-    .weekdays,
-    .day {
-        font-size: 11px;
-    }
-
-    .weekdays {
-        padding: 8px 0;
-    }
-
-    .days {
-        grid-template-rows: repeat(6, 32px);
-        gap: 3px;
-        padding: 6px;
-    }
-
-    .bookings-list {
-        padding: 15px;
-    }
-
-    .bookings-list h2 {
-        font-size: 18px;
-    }
-
-    .booking-card h3,
-    .booking-card p {
-        font-size: 13px;
-    }
-
-    .cancel-booking-button {
-        padding: 8px;
-        font-size: 13px;
-    }
+/* Firefox native inner button outline */
+.notifications-menu .notifications-toggle::-moz-focus-inner {
+    border: 0 !important;
+    padding: 0 !important;
+    outline: none !important;
+    box-shadow: none !important;
+}
+button.notifications-toggle::-moz-focus-inner {
+    border: 0 !important;
+    padding: 0 !important;
 }

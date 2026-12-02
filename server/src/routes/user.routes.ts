@@ -6,8 +6,8 @@ import {
     verifyToken,
 } from "../middleware/auth.middleware.js";
 import { sendSuccess } from "../api/response.js";
-import { listUsersForManagement, setUserRole } from "../services/user.service.js";
-import { parseUserIdParam, validateRoleInput } from "../validators/user.validators.js";
+import { listUsersForManagement, setUserDepartment, setUserRole } from "../services/user.service.js";
+import { parseUserIdParam, validateDepartmentInput, validateRoleInput } from "../validators/user.validators.js";
 
 const router: Router = Router();
 
@@ -37,6 +37,24 @@ router.patch(
         sendSuccess(res, 200, {
             message: "User role updated",
             user: { id: user.id, role: user.role },
+        });
+    },
+);
+
+// Зміна відділу співробітника (тільки адміністратор)
+router.patch(
+    "/:id/department",
+    verifyToken,
+    requireRole(USER_ROLES.ADMIN),
+    async (req: Request, res: Response) => {
+        const userId = parseUserIdParam(req.params.id);
+        const departmentId = validateDepartmentInput(req.body);
+
+        const user = await setUserDepartment(userId, departmentId);
+
+        sendSuccess(res, 200, {
+            message: "User department updated",
+            user: { id: user.id, departmentId: user.departmentId },
         });
     },
 );

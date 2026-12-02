@@ -35,8 +35,8 @@ vi.mock("@prisma/client", async () => {
     };
 });
 
-import { prisma } from "../db.js";
-import { getRoomUtilization } from "./report.service.js";
+import { prisma } from "../../server/src/db.js";
+import { getRoomUtilization } from "../../server/src/services/report.service.js";
 
 type MockPrismaClient = {
     room: {

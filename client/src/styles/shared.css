@@ -1,3 +1,5 @@
+/* Общие токены и базовые стили (импортируется в стили страниц). */
+
 :root {
     --primary: #4a90e2;
     --primary-hover: #357abd;
@@ -7,33 +9,19 @@
     --bg-light: #f5f8fc;
 }
 
-* {
-    box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 body {
-    font-family:
-        "Segoe UI",
-        system-ui,
-        -apple-system,
-        Arial,
-        sans-serif;
+    font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
     font-size: 16px;
     background-color: gainsboro;
     color: #333;
     margin: 0;
 }
 
-a {
-    color: var(--primary);
-    text-decoration: none;
-}
+a { color: var(--primary); text-decoration: none; }
+a:hover { text-decoration: underline; }
 
-a:hover {
-    text-decoration: underline;
-}
-
-/* Общие кнопки / поля / сообщения (делятся между страницами) */
 .primary-button {
     background-color: var(--primary);
     color: #fff;
@@ -46,27 +34,11 @@ a:hover {
     transition: background-color 0.2s;
 }
 
-.primary-button:hover {
-    background-color: var(--primary-hover);
-}
+.primary-button:hover { background-color: var(--primary-hover); }
+.primary-button:disabled { background-color: #9bbce3; cursor: not-allowed; }
 
-.primary-button:disabled {
-    background-color: #9bbce3;
-    cursor: not-allowed;
-}
-
-.form-group {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    margin-bottom: 18px;
-}
-
-.form-group label {
-    font-size: 14px;
-    font-weight: bold;
-    color: #555;
-}
+.form-group { display: flex; flex-direction: column; gap: 8px; margin-bottom: 18px; }
+.form-group label { font-size: 14px; font-weight: bold; color: #555; }
 
 .form-group input {
     width: 100%;
@@ -92,6 +64,4 @@ a:hover {
     font-size: 14px;
 }
 
-.hidden {
-    display: none;
-}
+.hidden { display: none; }

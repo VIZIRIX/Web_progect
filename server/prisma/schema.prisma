@@ -7,7 +7,7 @@ generator client {
   provider = "prisma-client-js"
 }
 
-// 1. Відділ (зв'язок з користувачами)
+// 1. Відділ
 model Department {
   id        Int      @id @default(autoincrement())
   name      String   @unique
@@ -41,7 +41,7 @@ model Room {
   id          Int             @id @default(autoincrement())
   name        String          @unique
   capacity    Int
-  isBlocked   Boolean         @default(false) // блокування на прибирання чи ремонт
+  isBlocked   Boolean         @default(false)
   equipment   RoomEquipment[]
   bookings    Booking[]
 }
@@ -59,21 +59,21 @@ model RoomEquipment {
 // 5. Бронювання (зв'язком з повторюваними серіями)
 model Booking {
   id            Int      @id @default(autoincrement())
-  title         String   // тема зустрічі
+  title         String  
   startTime     DateTime
   endTime       DateTime
-  isRecurring   Boolean  @default(false) // ознака повторюваного бронювання
-  seriesId      String?  // ідентифікатор серії для повторюваних бронювань
+  isRecurring   Boolean  @default(false)
+  seriesId      String? 
 
   roomId        Int
   room          Room     @relation(fields: [roomId], references: [id])
 
-  userId        Int      // хто створив броню
+  userId        Int
   user          User     @relation(fields: [userId], references: [id])
 
   participants  BookingParticipant[]
 
-  @@index([roomId, startTime, endTime]) // індекс для швидкої перевірки перетину часу
+  @@index([roomId, startTime, endTime]) // индекс для проверки пересичения времени комнат
 }
 
 // Проміжна таблиця для зв'язку М:М: Бронювання ↔ Учасник (співробітник)
@@ -86,7 +86,7 @@ model BookingParticipant {
   @@id([bookingId, userId])
 }
 
-// Повідомлення (наприклад, про примусове скасування броні)
+// Повідомлення
 model Notification {
   id        Int      @id @default(autoincrement())
   userId    Int

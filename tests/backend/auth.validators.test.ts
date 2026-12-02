@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { AppError } from "../api/errors.js";
-import { validateLoginInput, validatePassword, validateRegisterInput } from "./auth.validators.js";
+import { AppError } from "../../server/src/api/errors.js";
+import { validateLoginInput, validatePassword, validateRegisterInput } from "../../server/src/validators/auth.validators.js";
 
 describe("validatePassword", () => {
     it("accepts compliant passwords", () => {

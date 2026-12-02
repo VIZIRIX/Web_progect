@@ -85,3 +85,13 @@ export async function markAsRead(
         data: { isRead: true }
     });
 }
+
+/** Удаляет уведомление пользователя. Возвращает {count} (0, если чужое/не найдено). */
+export async function deleteNotification(
+    userId: number,
+    notificationId: number
+): Promise<{ count: number }> {
+    return prisma.notification.deleteMany({
+        where: { id: notificationId, userId }
+    });
+}

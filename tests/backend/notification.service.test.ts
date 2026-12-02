@@ -14,24 +14,27 @@ vi.mock("@prisma/client", async () => {
             createMany: _vi.fn(),
             findMany: _vi.fn(),
             updateMany: _vi.fn(),
+            deleteMany: _vi.fn(),
         },
     };
 
     return { PrismaClient: MockPrismaClient };
 });
 
-import { prisma } from "../db.js";
+import { prisma } from "../../server/src/db.js";
 import {
+    deleteNotification,
     listNotifications,
     markAsRead,
     notifyBookingCancelled,
-} from "./notification.service.js";
+} from "../../server/src/services/notification.service.js";
 
 type MockPrismaClient = {
     notification: {
         createMany: Mock;
         findMany: Mock;
         updateMany: Mock;
+        deleteMany: Mock;
     };
 };
 
@@ -157,5 +160,26 @@ describe("markAsRead", () => {
             where: { id: 7, userId: 42 },
             data: { isRead: true },
         });
+    });
+});
+
+describe("deleteNotification", () => {
+    it("deletes only own notification (userId filter)", async () => {
+        mockClient.notification.deleteMany.mockResolvedValue({ count: 1 });
+
+        const result = await deleteNotification(42, 7);
+
+        expect(result.count).toBe(1);
+        expect(mockClient.notification.deleteMany).toHaveBeenCalledWith({
+            where: { id: 7, userId: 42 },
+        });
+    });
+
+    it("returns count 0 when notification is not found or not owned", async () => {
+        mockClient.notification.deleteMany.mockResolvedValue({ count: 0 });
+
+        const result = await deleteNotification(42, 999);
+
+        expect(result.count).toBe(0);
     });
 });

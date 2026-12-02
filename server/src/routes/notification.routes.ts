@@ -3,7 +3,7 @@ import type { Request, Response } from 'express';
 import { AppError } from '../api/errors.js';
 import { sendSuccess } from '../api/response.js';
 import { verifyToken } from '../middleware/auth.middleware.js';
-import { listNotifications, markAsRead } from '../services/notification.service.js';
+import { deleteNotification, listNotifications, markAsRead } from '../services/notification.service.js';
 import {
     parseNotificationIdParam,
     parseNotificationListQuery
@@ -41,6 +41,24 @@ router.patch('/:id/read', verifyToken, async (req: Request, res: Response) => {
     }
 
     sendSuccess(res, 200, { message: 'Notification marked as read' });
+});
+
+// Удалить уведомление (только для владельца)
+router.delete('/:id', verifyToken, async (req: Request, res: Response) => {
+    const user = req.user;
+
+    if (!user) {
+        throw new AppError('Authorization token missing', 401);
+    }
+
+    const notificationId = parseNotificationIdParam(req.params.id);
+    const result = await deleteNotification(user.userId, notificationId);
+
+    if (result.count === 0) {
+        throw new AppError('Notification not found', 404);
+    }
+
+    sendSuccess(res, 200, { message: 'Notification deleted' });
 });
 
 export default router;
