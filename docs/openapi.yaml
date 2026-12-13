@@ -6,7 +6,10 @@ info:
     description: >
         REST API сервера (Express + Prisma). Все ответы — JSON; ошибки —
         `application/problem+json` (RFC 9457). Аутентификация — JWT в заголовке
-        `Authorization: Bearer <token>`.
+        `Authorization: Bearer <token>`, `expiresIn` — 24 часа.
+    license:
+        name: UNLICENSED
+        identifier: LicenseRef-Proprietary
 servers:
     - url: http://localhost:5000/api
       description: Локально (dev)
@@ -16,7 +19,7 @@ paths:
     /register:
         post:
             operationId: register
-            summary: Регистрация пользователя
+            summary: Регистрация пользователя (тільки адміністратор; публічна самостійна реєстрація відключена)
             requestBody:
                 required: true
                 content:
@@ -42,8 +45,13 @@ paths:
                                     userId: { type: integer }
                 "400":
                     $ref: "#/components/responses/BadRequest"
+                "401":
+                    $ref: "#/components/responses/Unauthorized"
+                "403":
+                    $ref: "#/components/responses/Forbidden"
                 "429":
                     $ref: "#/components/responses/RateLimited"
+            security: [{ bearerAuth: [] }]
 
     /login:
         post:
@@ -72,6 +80,9 @@ paths:
                                     user: { $ref: "#/components/schemas/UserLight" }
                 "401":
                     $ref: "#/components/responses/Unauthorized"
+                "429":
+                    $ref: "#/components/responses/RateLimited"
+            security: []
 
     /health:
         get:
@@ -88,11 +99,19 @@ paths:
                                     status: { type: string, example: success }
                                     message:
                                         { type: string, example: "Server is running successfully!" }
+                "429":
+                    $ref: "#/components/responses/RateLimited"
+            security: []
 
     /bookings:
         get:
             operationId: listBookings
             summary: Список бронирований за период (c пагинацией)
+            description: >
+                `employee` бачить лише власні бронювання (`booking.userId === req.user.userId`).
+                `office_manager` та `admin` бачать усі бронювання.
+                Фільтри `from/to`, `limit`, `offset`, `sort` застосовуються разом із обмеженням доступу;
+                `total` враховує той самий фільтр власності.
             parameters:
                 - name: from
                   in: query
@@ -276,7 +295,7 @@ paths:
     /bookings/{id}/cancel:
         post:
             operationId: cancelBookingForced
-            summary: Принудительное скасуванне броні (офис-менеджер/администратор)
+            summary: Скасування броні власником або офіс-менеджером/адміністратором
             parameters:
                 - name: id
                   in: path
@@ -360,23 +379,6 @@ paths:
             security: [{ bearerAuth: [] }]
 
     /rooms:
-        get:
-            operationId: listRooms
-            summary: Список комнат (только офис-менеджер и админ)
-            responses:
-                "200":
-                    description: Список комнат включая заблокированные
-                    content:
-                        application/json:
-                            schema:
-                                type: object
-                                properties:
-                                    status: { type: string }
-                                    count: { type: integer }
-                                    rooms:
-                                        type: array
-                                        items: { $ref: "#/components/schemas/RoomManagement" }
-            security: [{ bearerAuth: [] }]
         post:
             operationId: createRoom
             summary: Создание комнаты (только офис-менеджер и админ)
@@ -450,6 +452,33 @@ paths:
                     $ref: "#/components/responses/NotFound"
             security: [{ bearerAuth: [] }]
 
+        delete:
+            operationId: deleteRoom
+            summary: Удаление комнаты (только офис-менеджер/администратор)
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema: { type: integer }
+            responses:
+                "200":
+                    description: Комната удалена
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                properties:
+                                    status: { type: string }
+                                    message: { type: string }
+                                    id: { type: integer }
+                "403":
+                    $ref: "#/components/responses/Forbidden"
+                "404":
+                    $ref: "#/components/responses/NotFound"
+                "409":
+                    $ref: "#/components/responses/Conflict"
+            security: [{ bearerAuth: [] }]
+
     /rooms/{id}/block:
         patch:
             operationId: blockRoom
@@ -506,34 +535,8 @@ paths:
                                     equipment:
                                         type: array
                                         items: { $ref: "#/components/schemas/Equipment" }
-            security: [{ bearerAuth: [] }]
-        post:
-            operationId: createEquipment
-            summary: Создание типа оборудования (только менеджер/админ)
-            requestBody:
-                required: true
-                content:
-                    application/json:
-                        schema:
-                            type: object
-                            required: [name]
-                            properties:
-                                name: { type: string }
-            responses:
-                "201":
-                    description: Тип оборудования создан
-                    content:
-                        application/json:
-                            schema:
-                                type: object
-                                properties:
-                                    status: { type: string }
-                                    message: { type: string }
-                                    equipment: { $ref: "#/components/schemas/Equipment" }
-                "400":
-                    $ref: "#/components/responses/BadRequest"
-                "409":
-                    $ref: "#/components/responses/Conflict"
+                "429":
+                    $ref: "#/components/responses/RateLimited"
             security: [{ bearerAuth: [] }]
 
     /rooms/equipment/{id}:
@@ -621,6 +624,8 @@ paths:
                                 properties:
                                     status: { type: string }
                                     settings: { $ref: "#/components/schemas/Settings" }
+                "429":
+                    $ref: "#/components/responses/RateLimited"
             security: [{ bearerAuth: [] }]
         put:
             operationId: updateSettings
@@ -648,18 +653,6 @@ paths:
                     $ref: "#/components/responses/Forbidden"
             security: [{ bearerAuth: [] }]
 
-        Notification:
-            type: object
-            properties:
-                id: { type: integer }
-                type:
-                    type: string
-                    enum: [booking_cancelled]
-                message: { type: string }
-                isRead: { type: boolean, default: false }
-                bookingId: { type: integer, nullable: true }
-                createdAt: { type: string, format: date-time }
-
     /departments:
         get:
             operationId: listDepartments
@@ -677,6 +670,8 @@ paths:
                                     departments:
                                         type: array
                                         items: { $ref: "#/components/schemas/Department" }
+                "429":
+                    $ref: "#/components/responses/RateLimited"
             security: [{ bearerAuth: [] }]
         post:
             operationId: createDepartment
@@ -791,6 +786,48 @@ paths:
                                     users:
                                         type: array
                                         items: { $ref: "#/components/schemas/UserForManagement" }
+                "429":
+                    $ref: "#/components/responses/RateLimited"
+            security: [{ bearerAuth: [] }]
+        post:
+            operationId: createUser
+            summary: Створення користувача з відділом, паролем та правами (тільки адміністратор)
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            type: object
+                            required: [name, email, password, departmentId, role]
+                            properties:
+                                name: { type: string }
+                                email: { type: string, format: email }
+                                password: { type: string, minLength: 8 }
+                                departmentId: { type: integer }
+                                role:
+                                    type: string
+                                    enum: [employee, office_manager, admin]
+            responses:
+                "201":
+                    description: Користувача створено
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                properties:
+                                    status: { type: string }
+                                    message: { type: string }
+                                    user: { $ref: "#/components/schemas/UserForManagement" }
+                "400":
+                    $ref: "#/components/responses/BadRequest"
+                "401":
+                    $ref: "#/components/responses/Unauthorized"
+                "403":
+                    $ref: "#/components/responses/Forbidden"
+                "404":
+                    $ref: "#/components/responses/NotFound"
+                "409":
+                    $ref: "#/components/responses/Conflict"
             security: [{ bearerAuth: [] }]
 
     /users/{id}/role:
@@ -836,6 +873,47 @@ paths:
                     $ref: "#/components/responses/NotFound"
             security: [{ bearerAuth: [] }]
 
+    /users/{id}/department:
+        patch:
+            operationId: setUserDepartment
+            summary: Зміна відділу співробітника (адміністратор)
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema: { type: integer }
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            type: object
+                            required: [departmentId]
+                            properties:
+                                departmentId: { type: integer, minimum: 1 }
+            responses:
+                "200":
+                    description: Відділ оновлено
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                properties:
+                                    status: { type: string }
+                                    message: { type: string }
+                                    user:
+                                        type: object
+                                        properties:
+                                            id: { type: integer }
+                                            departmentId: { type: integer }
+                "400":
+                    $ref: "#/components/responses/BadRequest"
+                "403":
+                    $ref: "#/components/responses/Forbidden"
+                "404":
+                    $ref: "#/components/responses/NotFound"
+            security: [{ bearerAuth: [] }]
+
     /rooms/utilization:
         get:
             operationId: getRoomUtilization
@@ -859,8 +937,8 @@ paths:
                                 properties:
                                     status: { type: string }
                                     count: { type: integer }
-                                    from: { type: string, format: date-time, nullable: true }
-                                    to: { type: string, format: date-time, nullable: true }
+                                    from: { type: [string, "null"], format: date-time }
+                                    to: { type: [string, "null"], format: date-time }
                                     rooms:
                                         type: array
                                         items: { $ref: "#/components/schemas/RoomUtilization" }
@@ -910,6 +988,20 @@ components:
                     schema: { $ref: "#/components/schemas/Problem" }
 
     schemas:
+        Notification:
+            type: object
+            required: [id, type, message, isRead, createdAt]
+            properties:
+                id: { type: integer }
+                type:
+                    type: string
+                    enum: [booking_cancelled]
+                message: { type: string }
+                userId: { type: integer }
+                isRead: { type: boolean, default: false }
+                bookingId: { type: [integer, "null"] }
+                createdAt: { type: string, format: date-time }
+
         Problem:
             type: object
             required: [type, title, status, detail]
@@ -974,7 +1066,7 @@ components:
                 startTime: { type: string, format: date-time }
                 endTime: { type: string, format: date-time }
                 isRecurring: { type: boolean }
-                seriesId: { type: string, nullable: true }
+                seriesId: { type: [string, "null"] }
                 roomId: { type: integer }
                 userId: { type: integer }
                 room: { $ref: "#/components/schemas/Room" }

@@ -12,7 +12,10 @@ function validateRecurrenceCount() {
     return checked ? Number.isInteger(value) && value >= 2 && value <= 52 : true;
 }
 
-export async function handleBookingFormSubmit() {
+export async function handleBookingFormSubmit(event) {
+    // Не даём браузеру сделать обычный submit формы перед асинхронным POST /api/bookings.
+    event?.preventDefault();
+
     const { bookingStatus, recurringCheckbox, recurrenceCountInput, bookingForm } = elements;
 
     if (!state.selectedRoom) {

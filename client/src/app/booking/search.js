@@ -55,7 +55,10 @@ export function selectRoom(room) {
     });
 }
 
-export async function handleSearchSubmit() {
+export async function handleSearchSubmit(event) {
+    // Не даём браузеру перезагрузить форму и отменить асинхронный запрос.
+    event?.preventDefault();
+
     const { searchStatus, dateInput, startInput, endInput, capacityInput } = elements;
 
     searchStatus.textContent = "";

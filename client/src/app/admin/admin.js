@@ -20,6 +20,13 @@ const elements = {
     usersTable: document.getElementById("users-table"),
     usersSearch: document.getElementById("users-search"),
     usersStatus: document.getElementById("users-status"),
+    userForm: document.getElementById("user-form"),
+    userName: document.getElementById("user-name"),
+    userEmail: document.getElementById("user-email"),
+    userPassword: document.getElementById("user-password"),
+    userRole: document.getElementById("user-role"),
+    userDepartment: document.getElementById("user-department"),
+    userFormStatus: document.getElementById("user-form-status"),
 };
 
 const ROLE_LABELS = {
@@ -172,6 +179,27 @@ function createDepartmentItem(department) {
     return item;
 }
 
+function renderUserDepartmentOptions() {
+    const select = elements.userDepartment;
+
+    if (!select) return;
+
+    const previous = select.value;
+
+    select.innerHTML = "";
+
+    departments.forEach((department) => {
+        const option = document.createElement("option");
+        option.value = String(department.id);
+        option.textContent = department.name;
+        select.appendChild(option);
+    });
+
+    if (previous && departments.some((department) => String(department.id) === previous)) {
+        select.value = previous;
+    }
+}
+
 async function loadDepartments() {
     try {
         const data = await apiGet("/api/departments");
@@ -190,6 +218,8 @@ async function loadDepartments() {
         elements.departmentsStatus.textContent = departments.length
             ? `Відділів: ${departments.length}`
             : "Нет відділів.";
+
+        renderUserDepartmentOptions();
     } catch (error) {
         console.error(error);
         elements.departmentsStatus.textContent = error.message;
@@ -212,6 +242,33 @@ elements.departmentForm.addEventListener("submit", async (event) => {
         await loadDepartments();
     } catch (error) {
         alert(error.message);
+    }
+});
+
+/* ---------- Створення користувача (лише адміністратор) ---------- */
+
+elements.userForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    const name = elements.userName.value.trim();
+    const email = elements.userEmail.value.trim();
+    const password = elements.userPassword.value;
+    const role = elements.userRole.value;
+    const departmentId = Number(elements.userDepartment.value);
+
+    if (!name || !email || !password || !departmentId) {
+        elements.userFormStatus.textContent = "Заповніть всі поля.";
+        return;
+    }
+
+    try {
+        await apiPost("/api/users", { name, email, password, role, departmentId });
+        elements.userForm.reset();
+        renderUserDepartmentOptions();
+        elements.userFormStatus.textContent = "Користувача створено.";
+        await loadUsers();
+    } catch (error) {
+        elements.userFormStatus.textContent = error.message;
     }
 });
 

@@ -6,8 +6,8 @@ import {
     verifyToken,
 } from "../middleware/auth.middleware.js";
 import { sendSuccess } from "../api/response.js";
-import { listUsersForManagement, setUserDepartment, setUserRole } from "../services/user.service.js";
-import { parseUserIdParam, validateDepartmentInput, validateRoleInput } from "../validators/user.validators.js";
+import { createUser, listUsersForManagement, setUserDepartment, setUserRole } from "../services/user.service.js";
+import { parseUserIdParam, validateCreateUserInput, validateDepartmentInput, validateRoleInput } from "../validators/user.validators.js";
 
 const router: Router = Router();
 
@@ -20,6 +20,22 @@ router.get(
         const users = await listUsersForManagement();
 
         sendSuccess(res, 200, { count: users.length, users });
+    },
+);
+
+// Створення нового користувача з відділом, паролем та правами (тільки адміністратор)
+router.post(
+    "/",
+    verifyToken,
+    requireRole(USER_ROLES.ADMIN),
+    async (req: Request, res: Response) => {
+        const input = validateCreateUserInput(req.body);
+        const user = await createUser(input);
+
+        sendSuccess(res, 201, {
+            message: "User created",
+            user,
+        });
     },
 );
 

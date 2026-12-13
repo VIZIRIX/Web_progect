@@ -27,8 +27,17 @@ router.get("/users", verifyToken, async (_req: Request, res: Response) => {
 });
 
 router.get("/", verifyToken, async (req: Request, res: Response) => {
+    const user = req.user;
+
+    if (!user) {
+        throw new AppError("Authorization token missing", 401);
+    }
+
     const filter = parseBookingsListQuery(req.query);
-    const { bookings, totalCount } = await listBookings(filter);
+    const { bookings, totalCount } = await listBookings(filter, {
+        actorId: user.userId,
+        isManager: isManager(user.role),
+    });
 
     sendSuccess(res, 200, { count: bookings.length, total: totalCount, bookings });
 });

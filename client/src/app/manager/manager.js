@@ -2,7 +2,7 @@
 // блокування — на прибирання / ремонт), примусове скасування броней,
 // звіт завантаженості кімнат (з списками: розгорнуття + пошук по названі).
 
-import { apiGet, apiPatch, apiPost } from "../../api/client.js";
+import { apiDelete, apiGet, apiPatch, apiPost } from "../../api/client.js";
 import { createExpandableList } from "../expandable-list.js";
 
 const elements = {
@@ -198,7 +198,12 @@ function createRoomCard(room) {
     editButton.textContent = "Редагувати";
     editButton.dataset.roomId = String(room.id);
 
-    actions.append(blockButton, editButton);
+    const deleteButton = document.createElement("button");
+    deleteButton.type = "button";
+    deleteButton.className = "ghost-button";
+    deleteButton.textContent = "Видалити";
+
+    actions.append(blockButton, editButton, deleteButton);
     head.append(title, actions);
 
     const meta = document.createElement("p");
@@ -226,6 +231,20 @@ function createRoomCard(room) {
 
     editButton.addEventListener("click", () => {
         editForm.hidden = false;
+    });
+
+    deleteButton.addEventListener("click", async () => {
+        if (!window.confirm(`Видалити кімнату «${room.name}»?`)) {
+            return;
+        }
+
+        try {
+            await apiDelete(`/api/rooms/${room.id}`);
+            await loadRooms();
+            await loadEquipment();
+        } catch (error) {
+            alert(error.message);
+        }
     });
 
     return card;

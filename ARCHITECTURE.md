@@ -27,8 +27,8 @@
 
 **Routes (thin, без логіки)**
 - `routes/auth.routes.ts` — `POST /register`, `POST /login`.
-- `routes/booking.routes.ts` — `GET /users`, `GET /` (список з фільтрами/сортуванням), `POST /` (створення бронювання), `PATCH /:id` (перенос — own), `DELETE /:id` (скасування — own), `POST /:id/cancel` (примусове скасування — office_manager/admin, із сповіщеннями).
-- `routes/room.routes.ts` — `GET /equipment`, `GET /management` (окрім блокованих, office_manager/admin), `GET /available` (пошук: startTime/endTime, capacity, equipmentIds), `GET /utilization` (звіт завантаженості — office_manager/admin), `POST /`, `PATCH /:id` (керування), `PATCH /:id/block` (блокування — office_manager/admin), `POST /equipment`, `PATCH /equipment/:id`.
+- `routes/booking.routes.ts` — `GET /users`, `GET /` (employee — лише свої; office_manager/admin — усі; фільтри/сортування), `POST /` (створення бронювання), `PATCH /:id` (перенос — own або office_manager/admin), `DELETE /:id` (скасування — own або office_manager/admin), `POST /:id/cancel` (скасування — own або office_manager/admin, із сповіщеннями).
+- `routes/room.routes.ts` — `GET /equipment`, `GET /management` (окрім блокованих, office_manager/admin), `GET /available` (пошук: startTime/endTime, capacity, equipmentIds), `GET /utilization` (звіт завантаженості — office_manager/admin), `POST /`, `PATCH /:id` (керування), `PATCH /:id/block` (блокування — office_manager/admin), `PATCH /equipment/:id`; `DELETE /:id` видаляє кімнату, якщо вона не має бронювань, і прибирає зв’язки обладнання.
 - `routes/settings.routes.ts` — `GET /`, `PUT /` (тільки admin).
 - `routes/department.routes.ts` — `GET /departments`, `POST /departments`, `PATCH /departments/:id`, `DELETE /departments/:id` (тільки admin).
 - `routes/user.routes.ts` — `GET /users` (admin), `PATCH /users/:id/role` (admin).

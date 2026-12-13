@@ -3,8 +3,8 @@ import type { Request, Response } from "express";
 import { requireRole, USER_ROLES, verifyToken } from "../middleware/auth.middleware.js";
 import { sendSuccess } from "../api/response.js";
 import {
-    createEquipment,
     createRoom,
+    deleteRoom,
     getAvailableRooms,
     listEquipment,
     listRoomsForManagement,
@@ -79,6 +79,22 @@ router.patch(
     },
 );
 
+// Удаление комнаты (только офис-менеджер и администратор; нельзя, если есть бронирования)
+router.delete(
+    "/:id",
+    verifyToken,
+    requireRole(USER_ROLES.OFFICE_MANAGER, USER_ROLES.ADMIN),
+    async (req: Request, res: Response) => {
+        const roomId = parseRoomIdParam(req.params.id);
+        const deleted = await deleteRoom(roomId);
+
+        sendSuccess(res, 200, {
+            message: "Room deleted successfully",
+            ...deleted,
+        });
+    },
+);
+
 // Блокировка или разблокировка комнаты
 router.patch(
     "/:id/block",
@@ -93,21 +109,6 @@ router.patch(
         sendSuccess(res, 200, {
             message: isBlocked ? "Room blocked successfully" : "Room unblocked successfully",
             room,
-        });
-    },
-);
-
-// Добавление типа оборудования
-router.post(
-    "/equipment",
-    verifyToken,
-    requireRole(USER_ROLES.OFFICE_MANAGER, USER_ROLES.ADMIN),
-    async (req: Request, res: Response) => {
-        const equipment = await createEquipment(validateEquipmentCreateInput(req.body));
-
-        sendSuccess(res, 201, {
-            message: "Equipment created successfully",
-            equipment,
         });
     },
 );

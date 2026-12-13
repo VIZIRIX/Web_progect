@@ -52,11 +52,24 @@ function toWeekOffset(date: Date, offsetWeeks: number): Date {
     return new Date(date.getTime() + offsetWeeks * WEEK_MS);
 }
 
-export async function listBookings(filter: BookingsListFilter): Promise<{
+export interface BookingListAccess {
+    actorId: number;
+    isManager: boolean;
+}
+
+export async function listBookings(
+    filter: BookingsListFilter,
+    access: BookingListAccess,
+): Promise<{
     bookings: Booking[];
     totalCount: number;
 }> {
     const where: Prisma.BookingWhereInput = {};
+
+    // Співробітник бачить лише свої бронювання; офіс-менеджер/адмін — усі.
+    if (!access.isManager) {
+        where.userId = access.actorId;
+    }
 
     if (filter.from && filter.to) {
         where.startTime = { lt: filter.to };

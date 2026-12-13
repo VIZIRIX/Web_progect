@@ -242,13 +242,33 @@ describe("listBookings", () => {
         mockClient.booking.findMany.mockResolvedValue([booking]);
         mockClient.booking.count.mockResolvedValue(1);
 
-        const result = await listBookings({ limit: 10, offset: 0 });
+        const result = await listBookings(
+            { limit: 10, offset: 0 },
+            { actorId: 42, isManager: true },
+        );
 
         expect(result.bookings).toEqual([booking]);
         expect(result.totalCount).toBe(1);
         expect(mockClient.booking.findMany).toHaveBeenCalledWith(
-            expect.objectContaining({ take: 10 }),
+            expect.objectContaining({ take: 10, where: {} }),
         );
+    });
+
+    it("restricts employees to their own bookings", async () => {
+        mockClient.booking.findMany.mockResolvedValue([]);
+        mockClient.booking.count.mockResolvedValue(0);
+
+        const result = await listBookings(
+            { limit: 10, offset: 0 },
+            { actorId: 42, isManager: false },
+        );
+
+        expect(result.bookings).toEqual([]);
+        expect(result.totalCount).toBe(0);
+        expect(mockClient.booking.findMany).toHaveBeenCalledWith(
+            expect.objectContaining({ where: { userId: 42 } }),
+        );
+        expect(mockClient.booking.count).toHaveBeenCalledWith({ where: { userId: 42 } });
     });
 });
 

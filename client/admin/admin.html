@@ -63,6 +63,34 @@
                         <input type="search" id="users-search" placeholder="Пошук по імені або пошті" />
                     </div>
                 </div>
+                <!-- Створення користувача: лише адміністратор -->
+                <form id="user-form" class="admin-form">
+                    <div class="admin-form-grid">
+                        <label>
+                            Ім'я <input type="text" id="user-name" required />
+                        </label>
+                        <label>
+                            Електронна пошта <input type="email" id="user-email" required />
+                        </label>
+                        <label>
+                            Пароль <input type="password" id="user-password" required minlength="8" autocomplete="new-password" />
+                        </label>
+                        <label>
+                            Права
+                            <select id="user-role" required>
+                                <option value="employee" selected>employee</option>
+                                <option value="office_manager">office_manager</option>
+                                <option value="admin">admin</option>
+                            </select>
+                        </label>
+                        <label>
+                            Відділ
+                            <select id="user-department" required></select>
+                        </label>
+                    </div>
+                    <button type="submit" class="primary-button">Додати користувача</button>
+                    <div id="user-form-status" class="status-message"></div>
+                </form>
                 <div id="users-table"></div>
                 <div id="users-status" class="status-message"></div>
             </section>

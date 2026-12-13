@@ -91,6 +91,29 @@ export async function updateRoom(
     }
 }
 
+export async function deleteRoom(id: number) {
+    return prisma.$transaction(async (tx) => {
+        const room = await tx.room.findUnique({ where: { id } });
+
+        if (!room) {
+            throw new AppError("Room not found", 404);
+        }
+
+        // Не видаляємо бронювання мовчки разом із кімнатою.
+        const bookingsCount = await tx.booking.count({ where: { roomId: id } });
+
+        if (bookingsCount > 0) {
+            throw new AppError("Cannot delete room with bookings", 409);
+        }
+
+        // RoomEquipment має onDelete: Cascade, але очищаємо явно для надійності.
+        await tx.roomEquipment.deleteMany({ where: { roomId: id } });
+        await tx.room.delete({ where: { id } });
+
+        return { id };
+    });
+}
+
 export async function setRoomBlocked(id: number, isBlocked: boolean) {
     const existingRoom = await prisma.room.findUnique({ where: { id } });
 
@@ -99,18 +122,6 @@ export async function setRoomBlocked(id: number, isBlocked: boolean) {
     }
 
     return prisma.room.update({ where: { id }, data: { isBlocked } });
-}
-
-export async function createEquipment(name: string) {
-    try {
-        return await prisma.equipment.create({ data: { name } });
-    } catch (error) {
-        if (isUniqueConstraintError(error)) {
-            throw new AppError("Equipment with this name already exists", 409);
-        }
-
-        throw error;
-    }
 }
 
 export async function updateEquipment(id: number, name: string) {
